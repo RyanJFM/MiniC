@@ -158,3 +158,22 @@ ex:-<br>
 Token("ID", "count", 1)     
 ```
 
+in <br>
+```python
+def tokenize(src: str) -> list[Token]:
+```
+when it comes to finding keywords and variables
+
+```python
+lexeme = src[start:end]
+token_kind = KEYWORDS.get(lexeme, "ID")
+tokens.append(Token(token_kind, lexeme, line))
+```
+
+*lexeme* : the word we extracted to be evaluated from the code<br>
+*token_kind* : we go over the dictonary and try to find <br>
+
+finally we append the token to the *tokens* objects list by
+```python
+tokens.append(Token(token_kind, lexeme, line))
+```
