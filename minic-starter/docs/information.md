@@ -177,3 +177,40 @@ finally we append the token to the *tokens* objects list by
 ```python
 tokens.append(Token(token_kind, lexeme, line))
 ```
+
+# parser.py
+
+**self.peek()**: looks at the next token without taking it.<br>
+> self.peek().kind is its kind, like "INT" or "EOF".
+
+**self.expect("LPAREN")**: takes the next token, but only if it's a LPAREN.
+> Otherwise it raises an error.
+> It gives back the token, so self.expect("ID").text gets you the name.
+
+peek looks at the front of the queue, and expect takes the front one, but only if it's the kind you asked for.<br>
+
+at the bottom we have
+```python
+def program(self):
+```
+
+*program* is the defualt even for an empty list<br>
+we append items to it as *funcs*<br>
+
+**recursive descent**: turn each grammar rule into a function by reading it left to right<br>
+
+
+somthing related to this<br>
+```
+function = type   ID   "("   [ params ]   ")"   block ;
+           ↓      ↓     ↓        ↓          ↓      ↓
+         call  expect expect  (later)    expect   call
+```
+**type_()** The rule is *type = "int" | "bool" | "void"* That's a choice, so peek and check:
+
+Peek at the next token.<br>
+- If its kind is *"INT", "BOOL" or "VOID"*: take it 
+- (self.pos += 1 moves past one token), and return its text 
+>such as "void".
+- Otherwise, raise MiniCError(that token's line, "expected a type")
+

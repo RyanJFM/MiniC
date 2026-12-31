@@ -30,9 +30,21 @@ class Parser:
 
     def program(self):
         """program = { function } EOF ;"""
-        # TODO: your parser here, one method per rule
-        raise MiniCError(self.peek().line, "parser not written yet")
+        funcs = []
+        while self.peek().kind != "EOF":
+            funcs.append(self.function())
+        return tuple(["program"] + funcs)
 
+    def type_(self):
+        token = self.peek()
+        if token.kind in ["INT", "BOOL", "VOID"]:
+            self.pos += 1
+
+            return token.text
+
+        else:
+            raise MiniCError(token.line, "expected a type")
+                
 
 def parse(tokens: list[Token]):
     return Parser(tokens).program()
