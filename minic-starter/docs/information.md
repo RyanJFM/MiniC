@@ -214,3 +214,121 @@ Peek at the next token.<br>
 >such as "void".
 - Otherwise, raise MiniCError(that token's line, "expected a type")
 
+type = "int" | "bool" | "void". A | means a choice, and in code a choice becomes peek, then decide:
+
+peek looks at the next token without taking it<br>
+- if it's one of the allowed kinds, take it (self.pos += 1) and return it
+- else, it's a syntax error
+
+**block**<br>
+
+Line & What it means
+```python
+self.expect("LBRACE")
+```	
+- "The next token must be {. Take it." 
+- If it isn't {, expect raises the error for you.
+
+```python
+self.expect("RBRACE")
+```	
+- "Now the next token must be }. Take it."
+```python
+return ("block",)	
+```
+- "Give back a block node with no children." 
+- The comma makes it a tuple of one item.
+
+ex:-
+
+### 1.lexer makes this list
+```
+pos:     0        1        2         3         4         5         6
+       [VOID]   [ID]   [LPAREN]  [RPAREN]  [LBRACE]  [RBRACE]   [EOF]
+       void     main      (         )         {         }
+```
+
+**pos** starts at 0<br>
+
+### 2.program()
+
+- peek at pos zero.. its void and != EOF so go in
+- call for **function**
+
+### 3.function()
+
+1. **t = self.type_()** : calls peek function peeks VOID is a type It moves on and returns "void".
+> this also increment pos so now we are at pos = 1
+
+2. **name = self.expect("ID").text** : the token is ID, so it's taken; .text is "main"
+> this also increment pos so now we are at pos = 2
+
+3. **self.expect("LPAREN")** : the token is (, so it's taken 
+> this also increment pos so now we are at pos = 3
+
+4. **self.expect("RPAREN")** : the token is ), so it's taken 
+> this also increment pos so now we are at pos = 4
+
+5. **body = self.block()**
+
+### block()
+
+basically checks for the **{ }** then returns **("block",)**
+
+### after everything is done how return works
+
+**back in function()**
+```python
+body = ("block",)     # block's answer arrived
+return ("func", "void", "main", ("params",), ("block",))
+```
+
+**back in program()**
+```python
+funcs = [("func", "void", "main", ("params",), ("block",))]
+return ("program", ("func", "void", "main", ("params",), ("block",)))
+```
+
+### sexp.py
+
+It puts brackets around each tuple, from the inside out:
+```
+("block",)          → (block)
+("params",)         → (params)
+("func", …)         → (func void main (params) (block))
+("program", …)      → (program (func void main (params) (block)))
+```
+> [!IMPORTANT]
+>  The above is a code made to only make parse_02 and parse_01 pass
+
+## modified : function()
+
+for **int add(int a, int b) {}** in parse_03.mc<br>
+the parser & the lexer should make<br>
+**(program (func int add (params (param int a) (param int b)) (block)))** as in parse_03.ast<br>
+
+the token queue for *int add(int a, int b) {}*
+```
+pos:   0     1      2      3     4      5      6     7      8      9      10     11
+     [INT] [ID]  [LPAR] [INT]  [ID]  [COMMA] [INT]  [ID]  [RPAR] [LBRC] [RBRC] [EOF]
+      int   add    (     int    a      ,      int    b      )      {      }
+```
+
+return_type = self.type_() : reads *int*<br>
+name = self.expect("ID").text : reads *add*<br>
+self.expect("LPAREN") : takes *(* <br>
+params = ["params"] : starts the list with *params*<br>
+if self.peek().kind != "RPAREN" : this condition checks wethere there are no paprameters if there are not.. it would just say ")" then just return but if the token is not a ")" we prepare ourselves to accept parameters<br>
+params.append(self.param()) : we append the first parameter which is *("param","int","a")* this is done by calling param()<br>
+while self.peek().kind == "COMMA" : if there is a comma .. next parameter by doing..<br>
+self.pos += 1<br>
+keep appending parameters by calling param until there are no more commas <br>
+self.expect("RPAREN") : is ran after all the parameters are appended which accepts the last closing bracket<br>
+body = self.block() : since the '{}' is still empty up to this point we read it as it is<br>
+finally **return**
+
+```python
+("func", "int", "add",
+    ("params", ("param","int","a"), ("param","int","b")),
+    ("block",))
+```

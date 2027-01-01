@@ -36,15 +36,40 @@ class Parser:
         return tuple(["program"] + funcs)
 
     def type_(self):
-        token = self.peek()
-        if token.kind in ["INT", "BOOL", "VOID"]:
+        token_type = self.peek()
+        if token_type.kind in ["INT", "BOOL", "VOID"]:
             self.pos += 1
 
-            return token.text
+            return token_type.text
 
         else:
-            raise MiniCError(token.line, "expected a type")
-                
+            raise MiniCError(token_type.line, "expected a type")
+
+    def block(self):
+        self.expect("LBRACE")
+        self.expect("RBRACE")
+        return ("block",)
+
+    def param(self):
+        type_of_parameter = self.type_()
+        name_of_parameter = self.expect("ID").text
+        return ("param", type_of_parameter, name_of_parameter)
+
+    def function(self):
+        return_type = self.type_()
+        name = self.expect("ID").text
+
+        self.expect("LPAREN")
+        params = ["params"]
+        if self.peek().kind != "RPAREN":
+            params.append(self.param())
+            while self.peek().kind == "COMMA":
+                self.pos += 1
+                params.append(self.param())
+        self.expect("RPAREN")
+        
+        body = self.block()
+        return ("func", return_type, name, tuple(params), body)
 
 def parse(tokens: list[Token]):
     return Parser(tokens).program()

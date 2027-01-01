@@ -1,1 +1,1 @@
-void main() {}\n
+void main() {}

@@ -1,1 +1,1 @@
-(program (func void main (params) (block)))\n
+(program (func void main (params) (block)))
